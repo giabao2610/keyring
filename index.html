@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keyring">
+<title>Keyring</title>
+<meta name="description" content="Sổ tiền trọ: ghi điện nước, gửi phiếu, theo dõi ai còn nợ">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EFEDF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1222" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <h1 class="brand">Keyring</h1>
+    <nav class="tabs" aria-label="Chọn trang">
+      <a class="tab" href="#thu" data-view="thu">Thu tiền</a>
+      <a class="tab" href="#ghi" data-view="ghi">Ghi số</a>
+      <a class="tab" href="#cai-dat" data-view="cai-dat">Cài đặt</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Màn hình rộng: nằm luôn trên hàng đầu trang (xem style.css) -->
+  <div class="pager" id="pager">
+    <button class="nav-btn" id="prev-month" type="button" aria-label="Tháng trước">‹</button>
+    <h2 id="month" aria-live="polite"></h2>
+    <button class="nav-btn" id="next-month" type="button" aria-label="Tháng sau">›</button>
+  </div>
+
+  <div class="strip" id="sample-bar" hidden>
+    <p>Dữ liệu mẫu</p>
+    <button class="link-btn" id="sample-end" type="button">Xóa, bắt đầu thật</button>
+  </div>
+  <div class="strip" id="erasable" hidden>
+    <p id="erasable-text"></p>
+    <button class="link-btn" id="install-how" type="button">Xem cách làm</button>
+  </div>
+
+  <!-- Chưa có phòng nào -->
+  <section class="empty" id="empty" hidden>
+    <h2>Chưa có phòng nào</h2>
+    <p>Đang tính bằng Excel hoặc Google Trang tính thì nhập bảng đó vào: app tự nhận ra phòng, chỉ số, tiền phòng và nợ cũ.</p>
+    <div class="stack">
+      <button class="btn btn-main" data-do="import" type="button">Nhập từ Excel</button>
+      <button class="btn" data-do="restore" type="button">Khôi phục từ bản sao lưu</button>
+      <a class="btn" href="#cai-dat">Thêm phòng bằng tay</a>
+      <button class="btn" id="sample-start" type="button">Xem thử với dữ liệu mẫu</button>
+    </div>
+  </section>
+
+  <!-- Đã sang tháng mới trên lịch mà sổ chưa mở -->
+  <div class="strip" id="due" hidden>
+    <p id="due-text"></p>
+    <button class="btn btn-main" id="due-go" type="button"></button>
+  </div>
+
+  <!-- Thu tiền -->
+  <section id="view-thu" aria-label="Thu tiền">
+    <div class="summary">
+      <p class="summary-label" id="left-label"></p>
+      <p class="figure" id="left"></p>
+      <p class="muted" id="collected"></p>
+      <p class="warn" id="unread" hidden></p>
+    </div>
+    <div class="doors" id="doors"></div>
+    <p class="legend" aria-hidden="true"><i class="key key-paid"></i>Đã thu <i class="key"></i>Chưa thu <i class="key key-unread"></i>Chưa ghi số</p>
+    <div class="filter" role="group" aria-label="Lọc phòng">
+      <button class="chip" type="button" data-filter="all">Tất cả</button>
+      <button class="chip" type="button" data-filter="open">Chưa thu đủ</button>
+    </div>
+    <div class="table">
+      <div class="row row-head" aria-hidden="true">
+        <span>Phòng</span><span></span><span class="c">Tiền phòng</span><span class="c">Điện</span><span class="c">Nước</span><span class="c">Khoản khác</span><span class="c">Nợ cũ</span><span class="c">Đã thu</span><span class="r-left">Còn thiếu</span>
+      </div>
+      <ul class="rows" id="rows"></ul>
+    </div>
+    <p class="muted" id="rows-none" hidden>Tháng này đã thu đủ mọi phòng.</p>
+    <button class="btn open-next" id="open-next" type="button"></button>
+  </section>
+
+  <!-- Ghi số -->
+  <section id="view-ghi" aria-label="Ghi số điện nước" hidden>
+    <p class="progress" id="progress"></p>
+    <ul class="meters" id="meters"></ul>
+    <div class="ghi-end" id="ghi-end">
+      <p id="ghi-left"></p>
+      <div class="ghi-rooms" id="ghi-rooms"></div>
+      <button class="btn btn-main" id="ghi-done" type="button">Sang trang Thu tiền</button>
+    </div>
+    <p class="muted" id="no-meters"></p>
+  </section>
+
+  <!-- Cài đặt -->
+  <section class="settings" id="view-cai-dat" aria-label="Cài đặt" hidden>
+    <section>
+      <h2>Thêm phòng</h2>
+      <form id="add-form" class="fields">
+        <label class="f"><span>Tên phòng</span><input id="add-names" autocomplete="off" placeholder="1-10, 12, A1"></label>
+        <label class="f"><span>Tiền phòng mỗi tháng</span><input id="add-rent" inputmode="decimal" autocomplete="off" placeholder="900.000"></label>
+        <button class="btn btn-main" type="submit">Thêm phòng</button>
+      </form>
+      <p class="note">Gõ 1-10 để thêm mười phòng một lượt. Sửa hay xóa phòng: chạm vào phòng ở trang Thu tiền.</p>
+    </section>
+
+    <section id="set-prices">
+      <h2 id="prices-title"></h2>
+      <div class="fields">
+        <label class="f"><span>Điện, mỗi số (kWh)</span><input data-price="electric" inputmode="numeric" autocomplete="off"></label>
+        <label class="f"><span>Nước, mỗi khối</span><input data-price="water" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <p class="note" id="prices-note"></p>
+      <button class="link-btn" id="prices-keep" type="button">Bỏ giá mới</button>
+    </section>
+
+    <section>
+      <h2>Tài khoản nhận tiền</h2>
+      <p class="note">Để phiếu gửi khách có mã QR điền sẵn số tiền.</p>
+      <div class="fields">
+        <label class="f"><span>Ngân hàng</span><select data-bank="bin" id="bank-bin"></select></label>
+        <label class="f"><span>Số tài khoản</span><input data-bank="account" autocomplete="off" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="19"></label>
+        <label class="f"><span>Tên chủ tài khoản</span><input data-bank="holder" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="50"></label>
+        <label class="f"><span>Tên dãy trọ</span><input id="place" autocomplete="off" maxlength="60"></label>
+      </div>
+      <div class="qr-test" id="qr-test" hidden>
+        <canvas id="qr" role="img" aria-label="Mã QR của tài khoản nhận tiền"></canvas>
+        <p class="note">Trước khi gửi khách, quét thử mã này bằng app ngân hàng và xem tên chủ tài khoản có đúng không.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Excel</h2>
+      <div class="stack">
+        <button class="btn" data-do="import" type="button">Nhập từ Excel</button>
+        <button class="btn" id="export-xlsx" type="button">Xuất Excel, mỗi tháng một trang</button>
+      </div>
+    </section>
+
+    <section id="google">
+      <h2>Google Trang tính</h2>
+      <p class="note" id="google-about">Nối với bảng tính trên Google thì mỗi lần sổ thay đổi, app tự chép số mới nhất lên đó. App ghi vào trang riêng cho từng tháng, không đụng tới các trang đang có.</p>
+      <p id="google-state" role="status"></p>
+      <div class="stack">
+        <button class="btn" id="google-setup" type="button">Nối với Google Trang tính</button>
+        <button class="btn" id="google-now" type="button">Chép lại tất cả các tháng</button>
+        <button class="btn" id="google-off" type="button">Ngừng nối</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Sao lưu</h2>
+      <p class="note">Sổ gốc chỉ nằm trên máy này. Mất máy hoặc xóa dữ liệu trình duyệt là mất sổ, nên hãy sao lưu mỗi tháng. Bản sao lưu cũng dùng để chuyển sang máy khác.</p>
+      <div class="stack">
+        <button class="btn" id="backup" type="button">Tải bản sao lưu</button>
+        <button class="btn" id="restore" data-do="restore" type="button">Khôi phục từ bản sao lưu</button>
+      </div>
+      <p class="note" id="backup-when"></p>
+    </section>
+
+    <section id="set-drop">
+      <h2>Mở nhầm tháng</h2>
+      <button class="btn" id="drop-month" type="button"></button>
+    </section>
+  </section>
+</main>
+
+<input id="file-table" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+<input id="file-backup" type="file" accept=".json,application/json" hidden>
+
+<!-- Một phòng -->
+<dialog class="sheet" id="room" aria-labelledby="room-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="room-title"></h2>
+      <div class="sheet-nav">
+        <button class="nav-btn" id="room-prev" type="button" aria-label="Phòng trước">‹</button>
+        <button class="nav-btn" id="room-next" type="button" aria-label="Phòng sau">›</button>
+        <button class="nav-btn" data-close type="button" aria-label="Đóng">×</button>
+      </div>
+    </div>
+    <p class="muted" id="room-state"></p>
+    <ul class="lines" id="room-lines"></ul>
+    <p class="total"><span id="room-total-label"></span><strong id="room-total"></strong></p>
+
+    <p class="warn" id="room-warn" hidden></p>
+    <div class="actions" id="room-send">
+      <button class="btn btn-main" id="send" type="button"></button>
+      <button class="btn" id="copy-text" type="button">Chép chữ</button>
+      <button class="btn" id="see-image" type="button">Xem ảnh</button>
+    </div>
+    <button class="btn" id="move-in" type="button" hidden>Có khách mới</button>
+
+    <section class="pay" aria-label="Ghi tiền khách trả">
+      <label class="f"><span>Khách trả</span><input id="pay-amount" inputmode="decimal" autocomplete="off"></label>
+      <button class="btn" type="button" data-pay="ck">Chuyển khoản</button>
+      <button class="btn" type="button" data-pay="tm">Tiền mặt</button>
+    </section>
+    <ul class="payments" id="payments"></ul>
+
+    <details id="room-edit">
+      <summary>Sửa phòng</summary>
+      <div class="fields">
+        <label class="f"><span>Tên phòng</span><input data-room="name" autocomplete="off" maxlength="30"></label>
+        <label class="f"><span>Tiền phòng</span><input data-bill="rent" data-kind="money" inputmode="decimal" autocomplete="off"></label>
+        <label class="f"><span>Điện cũ</span><input data-bill="eOld" data-kind="auto" inputmode="numeric" autocomplete="off"></label>
+        <label class="f"><span>Điện mới</span><input data-bill="eNew" data-kind="count" inputmode="numeric" autocomplete="off"></label>
+        <label class="f"><span>Nước cũ</span><input data-bill="wOld" data-kind="auto" inputmode="numeric" autocomplete="off"></label>
+        <label class="f"><span>Nước mới</span><input data-bill="wNew" data-kind="count" inputmode="numeric" autocomplete="off"></label>
+        <label class="f"><span>Nợ cũ</span><input data-bill="debt" data-kind="debt" inputmode="decimal" autocomplete="off"></label>
+        <label class="f"><span>Ghi chú</span><input data-room="note" autocomplete="off" maxlength="200"></label>
+      </div>
+      <p class="note">Số cũ và nợ cũ tự lấy từ tháng trước. Chỉ sửa khi thay đồng hồ hoặc tháng đầu dùng app. Xóa trống ô để quay lại số tự lấy.</p>
+      <div class="checks">
+        <label><input type="checkbox" data-check="eOn"> Có đồng hồ điện</label>
+        <label><input type="checkbox" data-check="wOn"> Có đồng hồ nước</label>
+      </div>
+      <button class="link-btn" id="move-out" type="button"></button>
+      <h3>Khoản khác</h3>
+      <ul class="extras" id="extras"></ul>
+      <button class="link-btn" id="add-extra" type="button">Thêm khoản (rác, wifi, gửi xe…)</button>
+      <button class="link-btn danger" id="remove-room" type="button"></button>
+    </details>
+  </div>
+</dialog>
+
+<!-- Ảnh phiếu, để xem hoặc tự lưu khi máy không chia sẻ được -->
+<dialog class="sheet" id="shot" aria-labelledby="shot-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="shot-title"></h2>
+      <button class="nav-btn" data-close type="button" aria-label="Đóng">×</button>
+    </div>
+    <p class="note" id="shot-note"></p>
+    <img id="shot-img" alt="">
+  </div>
+</dialog>
+
+<!-- Mở tháng mới -->
+<dialog class="sheet" id="next" aria-labelledby="next-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="next-title"></h2>
+      <button class="nav-btn" data-close type="button" aria-label="Đóng">×</button>
+    </div>
+    <ul class="bullets" id="next-notes"></ul>
+    <div class="stack">
+      <button class="btn btn-main" id="next-go" type="button"></button>
+      <button class="btn" id="next-backup" type="button"></button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Nhập bảng tính -->
+<dialog class="sheet" id="import" aria-labelledby="import-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="import-title">Nhập bảng tính</h2>
+      <button class="nav-btn" data-close type="button" aria-label="Đóng">×</button>
+    </div>
+    <div class="fields">
+      <label class="f"><span>Trang tính</span><select id="import-sheet"></select></label>
+      <label class="f"><span>Số liệu của tháng</span><select id="import-month"></select></label>
+    </div>
+    <p id="import-result"></p>
+    <ul class="bullets" id="import-notes"></ul>
+    <div class="checks" id="import-other"><label><input type="checkbox" id="import-only"> Bỏ sổ đang có, chỉ dùng bảng này</label></div>
+    <button class="btn btn-main" id="import-go" type="button"></button>
+  </div>
+</dialog>
+
+<!-- Nối với Google Trang tính -->
+<dialog class="sheet" id="google-link" aria-labelledby="google-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="google-title">Nối với Google Trang tính</h2>
+      <button class="nav-btn" data-close type="button" aria-label="Đóng">×</button>
+    </div>
+    <label class="f"><span>Dán link ứng dụng web vào đây</span><input id="google-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <p class="warn" id="google-error" role="alert" hidden></p>
+    <button class="btn btn-main" id="google-go" type="button">Nối và chép sổ lên</button>
+    <p class="note">Giữ kín link này: ai có link cũng ghi đè được các trang của app, dù không xem được bảng tính.</p>
+    <details id="google-steps">
+      <summary>Chưa có link? Bốn bước để lấy</summary>
+      <p class="note">Làm một lần, trên máy tính, bằng tài khoản Google đang giữ bảng tính. Dùng app ở điện thoại thì mở app trên máy tính để chép mã, xong gửi link sang điện thoại. Nhờ người quen làm giúp cũng được.</p>
+      <ol class="steps">
+        <li>Mở bảng tính trên Google, chọn <b>Tiện ích → Apps Script</b> (Extensions → Apps Script).</li>
+        <li>Xóa hết mã đang có ở đó, dán mã này vào rồi bấm lưu.
+          <button class="btn" id="google-copy" type="button">Chép mã</button>
+          <details><summary>Xem mã</summary><pre id="google-code"></pre></details>
+        </li>
+        <li>Bấm <b>Triển khai → Tùy chọn triển khai mới</b> (Deploy → New deployment). Bấm hình bánh răng, chọn <b>Ứng dụng web</b> (Web app), rồi đặt hai mục:
+          <ul class="bullets">
+            <li>Thực thi bằng tên (Execute as): <b>Tôi</b> (Me)</li>
+            <li>Người có quyền truy cập (Who has access): <b>Bất kỳ ai</b> (Anyone), không phải “Bất cứ ai có Tài khoản Google”</li>
+          </ul>
+        </li>
+        <li>Bấm <b>Triển khai</b>, rồi <b>Ủy quyền truy cập</b> (Authorize access) và cho phép. Google có thể báo ứng dụng chưa xác minh, vì đây là mã tự dán: bấm Nâng cao (Advanced) để đi tiếp. Xong thì bấm <b>Sao chép</b> (Copy) ở mục <b>Ứng dụng web</b> rồi dán lên ô ở trên.</li>
+      </ol>
+    </details>
+  </div>
+</dialog>
+
+<!-- Cách thêm app vào màn hình chính (Safari). data-on: chỉ hiện với cảm ứng, chuột, khi đã có sổ, khi chưa có. -->
+<dialog class="sheet" id="install" aria-labelledby="install-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="install-title">Thêm app vào máy</h2>
+      <button class="nav-btn" data-close type="button" aria-label="Đóng">×</button>
+    </div>
+    <p class="note" data-on="touch">Đang xem trong Zalo hay Messenger thì mở link này bằng Safari trước.</p>
+    <ol class="steps">
+      <li data-on="book">Cất sổ hiện có ra một tệp<span data-on="touch">, chọn <b>Lưu vào Tệp</b></span>.
+        <button class="btn" id="install-backup" type="button"></button>
+      </li>
+      <li data-on="touch">Chạm nút <b>Chia sẻ</b>, hình vuông có mũi tên lên. Không thấy thì chạm nút ba chấm hoặc nút ở đầu ô địa chỉ, <b>Chia sẻ</b> nằm trong đó.</li>
+      <li data-on="touch">Kéo danh sách lên, chạm <b>Thêm vào Màn hình chính</b>. Có máy ghi “Thêm vào MH chính”, còn iPad thì chạm <b>Xem thêm</b> trước.</li>
+      <li data-on="touch">Có mục <b>Mở dưới dạng ứng dụng web</b> thì để bật, rồi chạm <b>Thêm</b>.</li>
+      <li data-on="mouse">Trên thanh menu của Safari, chọn <b>Tệp → Thêm vào Dock</b>, rồi bấm <b>Thêm</b>. Không có mục này (macOS trước bản Sonoma) thì mở app bằng Chrome, sổ ở đó không bị xóa.</li>
+      <li>Từ nay mở app bằng biểu tượng Keyring vừa thêm<span data-on="empty"> và nhập sổ ở đó</span>.<span data-on="book"> Lần đầu mở, bấm <b>Khôi phục từ bản sao lưu</b> rồi chọn tệp vừa cất.</span></li>
+    </ol>
+  </div>
+</dialog>
+
+<!-- Hỏi trước khi làm. Để cuối cùng vì có lúc mở chồng lên bảng khác. -->
+<dialog class="sheet" id="ask" aria-labelledby="ask-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="ask-title"></h2>
+      <button class="nav-btn" data-close type="button" aria-label="Đóng">×</button>
+    </div>
+    <ul class="bullets" id="ask-notes"></ul>
+    <div class="stack" id="ask-choices"></div>
+  </div>
+</dialog>
+
+<!-- Thông báo nổi ở cuối màn hình -->
+<div class="toast" id="toast">
+  <p class="toast-msg" id="toast-msg" role="status" aria-live="polite"></p>
+  <button class="toast-btn" id="toast-btn" type="button" hidden></button>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
