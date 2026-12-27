@@ -20,7 +20,7 @@ git push
 
 - **Push lên `main` là chủ trọ nhận ngay.** Việc đang làm dở thì để ở nhánh khác.
 - Sau khi push khoảng một phút, trang có bản mới. Theo dõi ở tab Actions của repo, mục “pages build and deployment”.
-- Không phải đổi số phiên bản. App trên máy chủ trọ tự tải bản mới ở nền khi mở lên, rồi báo “Đã có bản mới của app” kèm nút **Tải lại**. Không bấm thì lần mở sau dùng bản mới.
+- Không phải đổi số phiên bản. App trên máy chủ trọ tự tải bản mới ở nền khi mở lên, rồi báo “Đã có bản mới của app” kèm nút **Tải lại**. Không bấm thì lần mở sau dùng bản mới. Chỉ sửa tài liệu thì app không báo gì.
 - Thêm tệp mà trang cần (JS, CSS, font) thì phải ghi vào `FILES` trong `sw.js`. Quên thì `npm test` báo.
 
 ## Lùi lại bản trước

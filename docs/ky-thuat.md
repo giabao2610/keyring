@@ -156,7 +156,7 @@ npm test                                                  # tất cả, Node 20.
 node --test --test-name-pattern="nợ mấy tháng" test/      # chỉ những bài có tên khớp
 ```
 
-`test/google-gia.js` là một Google Trang tính giả, chạy đúng đoạn `SCRIPT` thật. `test/pwa.test.js` báo khi quên ghi tệp mới vào `FILES`.
+`test/google-gia.js` là một Google Trang tính giả, chạy đúng đoạn `SCRIPT` thật. `test/pwa.test.js` báo khi quên ghi tệp mới vào `FILES`, và chạy `sw.js` với mạng giả để thử việc cập nhật.
 
 Phần giao diện chưa có bài thử tự động trong repo, nên sửa xong phải xem bằng mắt: khổ 375px và từ 1000px trở lên, nền sáng và nền tối, và khổ 320px với cỡ chữ 160%. Không con số nào được bị cắt, trang không được cuộn ngang.
 
