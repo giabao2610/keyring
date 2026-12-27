@@ -75,7 +75,7 @@ Những lỗi chủ trọ tự xử lý được nằm ở [cuối hướng dẫ
 
 ## Đổi địa chỉ app
 
-Sổ gắn với địa chỉ `giabao2610.github.io`. Đổi tên repo hay dùng tên miền riêng thì biểu tượng đã thêm vào máy không mở được nữa, và sổ không tự sang địa chỉ mới. Trước khi đổi, chủ trọ phải tải bản sao lưu; đổi xong thì khôi phục ở địa chỉ mới.
+Sổ gắn với địa chỉ `giabao2610.github.io`. Đổi tên repo hay dùng tên miền riêng thì biểu tượng đã thêm vào máy không mở được nữa, và sổ có thể không theo sang địa chỉ mới. Trước khi đổi, chủ trọ phải tải bản sao lưu; đổi xong thì khôi phục ở địa chỉ mới.
 
 ## Giữ kín
 
