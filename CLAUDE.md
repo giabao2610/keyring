@@ -47,7 +47,7 @@ Everything except `app.js`, `ui.js` and `slip-image.js` is DOM-free and tested. 
 - WebKit deletes a site's storage after 7 days of browser use without a visit, unless it is installed. This ledger may be opened once a month, so keep the `#erasable` warning and its steps (`#install`).
 - `#due` (time to open the next month) is painted by `render()` and when the app is shown again, never while typing readings: it would push the focused input down. For the same reason the list of rooms still missing a reading (`#ghi-end`) stays below the inputs. `history.scrollRestoration` is manual because a restored scroll position hid `#due` behind the header.
 - Deployed copies of `SCRIPT` never update themselves, so keep it dumb: names, rows, formats and wording are decided in `push()` and sent. Changing `SCRIPT` means every owner must redeploy.
-- `SCRIPT` must only write tabs ending in “ (Keyring)”, never delete a tab, and have no `doGet` (the link is a write-only secret; it lives in its own storage key and must stay out of backups). Sample data is never sent.
+- `SCRIPT` must only write tabs ending in “ (Keyring)”, never delete a tab, have no `doGet`, and write every string as text (`plain()`): anyone holding the link can post, and a formula could read the other tabs. The link is a write-only secret; it lives in its own storage key and must stay out of backups. Sample data is never sent.
 - The POST must stay `text/plain`: Apps Script cannot answer a CORS preflight. Text cells that could parse as a formula or date get a leading apostrophe (`cell()`).
 - The slip PNG is made synchronously (`toDataURL`), since Safari only allows share/clipboard inside the click.
 - Any new file the page loads must be added to `FILES` in `sw.js` (a test enforces it).
@@ -59,4 +59,4 @@ Everything except `app.js`, `ui.js` and `slip-image.js` is DOM-free and tested. 
 - CSP: no inline scripts or styles; `connect-src` allows only the two Apps Script hosts (`/exec` redirects to `script.googleusercontent.com`). Any other network feature must widen it. Set styles from JS via CSSOM only.
 - Room names and notes can come from an imported file: render through `el()`/`textContent`, never `innerHTML`.
 - The repository is public. Never commit a real tenant spreadsheet, a backup, a Google web app link, or figures copied from the real sheet; when a real case becomes a test, change every number. `test/fixtures/bang-mau.xlsx`, `sample.js` and the screenshots in `docs/anh/` use invented numbers.
-- Other sites under `giabao2610.github.io` share this origin and could read the ledger, so none of them may load third-party scripts.
+- Other sites under `giabao2610.github.io` share this origin and could read the ledger, so none of them may load third-party scripts. Keep `.nojekyll`: without it GitHub Pages renders `docs/*.md` with a default theme that loads a script from cdnjs.

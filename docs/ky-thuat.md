@@ -134,7 +134,7 @@ Việc xóa nhiều hoặc phải chọn thì gọi `ask()` để hỏi trước
 
 Chủ trọ dán đoạn `SCRIPT` trong `google.js` vào Apps Script của bảng tính và triển khai thành ứng dụng web. App gửi các tháng có thay đổi tới link đó.
 
-- Một chiều: `SCRIPT` không có `doGet`, nên link chỉ ghi được chứ không đọc được.
+- Một chiều: `SCRIPT` không có `doGet`, và ghi mọi ô chữ thành chữ, không thành công thức. Vì vậy ai có link cũng không đọc được gì trong bảng tính.
 - `SCRIPT` chỉ ghi vào trang có tên kết thúc bằng “ (Keyring)” và không xóa trang nào.
 - Bản đã dán không tự cập nhật, nên mọi việc trình bày để ở phía app. Đổi `SCRIPT` là chủ trọ phải dán lại.
 - Gửi hỏng thì app thử lại sau 5 giây, 10 giây… tới 10 phút một lần, và gửi ngay khi có mạng lại.

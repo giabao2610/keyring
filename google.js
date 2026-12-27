@@ -9,7 +9,8 @@ import { monthKeys } from './ledger.js';
 export const GOOGLE_KEY = 'keyring:google';
 
 /* Mọi việc trình bày đều do app gửi sang, để đổi về sau không phải dán lại đoạn mã này.
-   Không có doGet: link này chỉ ghi được, không đọc được gì trong bảng tính. */
+   Ai có link cũng gửi được, nên đoạn mã phải tự giữ cho link chỉ ghi được, không đọc được gì trong bảng tính:
+   không có doGet, và ô chữ luôn ghi thành chữ, vì công thức đọc được các trang khác. */
 export const SCRIPT = `/** @OnlyCurrentDoc */
 
 // Nhận sổ từ app Keyring. Chỉ ghi vào các trang có tên kết thúc bằng "(Keyring)", không đụng tới trang khác.
@@ -38,11 +39,17 @@ function write(book, s) {
   if (sheet.getMaxRows() < h) sheet.insertRowsAfter(sheet.getMaxRows(), h - sheet.getMaxRows());
   if (sheet.getMaxColumns() < w) sheet.insertColumnsAfter(sheet.getMaxColumns(), w - sheet.getMaxColumns());
   sheet.clearContents();
-  sheet.getRange(1, 1, h, w).setValues(s.rows);
+  sheet.getRange(1, 1, h, w).setValues(s.rows.map(function (r) { return r.map(plain); }));
   if (!isNew) return;
   sheet.setFrozenRows(s.head);
   sheet.getRange(s.head, 1, 1, w).setFontWeight('bold');
   s.money.forEach(function (c) { sheet.getRange(1, c + 1, sheet.getMaxRows(), 1).setNumberFormat('#,##0'); });
+}
+
+// Chữ bắt đầu bằng "=" thành công thức. Dấu nháy đơn ở đầu giữ nguyên là chữ.
+function plain(v) {
+  if (typeof v === 'number') return v;
+  return v == null || v === '' ? '' : "'" + String(v).replace(/^'/, '');
 }
 
 function reply(o) {
