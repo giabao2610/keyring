@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Keyring is a rent ledger for the owner of one small boarding house (dãy trọ), replacing a spreadsheet. Plain HTML/CSS/JS PWA: no build, no runtime dependencies, no backend. Sibling of Leanly (`giam-mo-bung`), Evenly (`chia-tien`) and Rently (`tien-tro`), sharing their palette and type. UI text, comments, test names, docs and commit messages are in Vietnamese.
+Keyring is a rent ledger for the owner of one small boarding house (dãy trọ), replacing a spreadsheet. Plain HTML/CSS/JS PWA: no build, no runtime dependencies, no backend. Sibling of Leanly (`giam-mo-bung`), Evenly and Rently (`tien-tro`), sharing their palette and type. UI text, comments, test names, docs and commit messages are in Vietnamese.
 
 ## Commands
 
